@@ -1,0 +1,60 @@
+# Reference GitHub Actions workflow for a Foundry Solidity project.
+# Copy into .github/workflows/ci.yml and adjust paths, threshold, and secrets.
+name: contracts-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  FOUNDRY_PROFILE: ci
+  COVERAGE_THRESHOLD: "95"
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Format check
+        run: forge fmt --check
+
+      - name: Build
+        run: forge build --sizes
+
+      - name: Test (unit + fuzz + invariant)
+        run: forge test -vvv
+
+      - name: Coverage gate
+        run: ./.claude/skills/eth-testing-ci/scripts/coverage-gate.sh "$COVERAGE_THRESHOLD"
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Slither
+        uses: crytic/slither-action@v0
+        with:
+          fail-on: high
+
+  fork-test:
+    runs-on: ubuntu-latest
+    # Runs against live protocols; RPC URL is a masked secret, never echoed.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Fork tests
+        env:
+          MAINNET_RPC_URL: ${{ secrets.MAINNET_RPC_URL }}
+        run: ./.claude/skills/eth-testing-ci/scripts/fork-test.sh

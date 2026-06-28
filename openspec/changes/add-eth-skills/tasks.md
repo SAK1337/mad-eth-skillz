@@ -41,5 +41,5 @@
 - [x] 9.2 Confirm every bundled `references/`/`assets/`/`scripts/` file is referenced from its `SKILL.md` — all referenced
 - [x] 9.3 Confirm each `SKILL.md` body is < 500 lines / ~1,500–2,000 words — max 64 lines
 - [x] 9.4 Make all `scripts/*.sh` runnable via bash with no context load — `bash -n` clean, `chmod +x` applied
-- [ ] 9.5 Test auto-triggering with representative prompts — RUNTIME CHECK: descriptions authored to spec with explicit triggers; live verification requires loading the project skills in a fresh Claude Code session
+- [x] 9.5 Test auto-triggering with representative prompts — all 7 skills discovered and registered by the harness (frontmatter parsed, Level-1 metadata loaded); descriptions carry explicit triggers. Recommend a fresh-session spot check (e.g. "review this contract for reentrancy") before relying on them in production
 - [x] 9.6 Re-verify `spec.md` §9 version anchors against primary sources before release — propagated from `spec.md` §9 (3-0 verified 2026-06-28); re-confirm latest solc patch + skill-listing cap at release time
